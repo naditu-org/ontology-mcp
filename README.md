@@ -15,7 +15,7 @@
   <a href="https://ontoloji.org/en"><img src="https://img.shields.io/badge/Corpus-CC_BY_4.0-ea580c" alt="Reference Corpus: CC BY 4.0"></a>
 </p>
 
-Zero-dependency **Model Context Protocol (MCP)** server for **[Ontoloji.org](https://ontoloji.org/en)** — the open, bilingual (English & Turkish) CC BY 4.0 **Enterprise AI Ontology Reference** covering **20 `DefinedTerm` glossary specifications** and **26 ERP, CRM, MES, SQL chasm-trap, and MCP governance architecture guides**.
+Zero-dependency **Model Context Protocol (MCP)** server for **[Ontoloji.org](https://ontoloji.org/en)** — the open, bilingual (English & Turkish) CC BY 4.0 **Enterprise AI Ontology Reference** covering **20 `DefinedTerm` glossary specifications** and **32 ERP, CRM, MES, SQL chasm-trap, and MCP governance architecture guides**.
 
 ---
 
@@ -97,10 +97,10 @@ All tools carry strict MCP safety annotations (`readOnlyHint: true`, `destructiv
 
 | Tool | Description | Inputs |
 | :--- | :--- | :--- |
-| `search_ontology_reference` | Full-text search across all English and Turkish glossary definitions (`20×2`) and architecture guides (`26×2`), including ERP failure modes, SQL chasm-trap patterns, and comparison tables. | `query` *(required)*, `locale` (`"en"` \| `"tr"` \| `"all"`), `limit` (`1–25`, default `8`) |
+| `search_ontology_reference` | Full-text search across all English and Turkish glossary definitions (`20×2`) and architecture guides (`32×2`), including ERP failure modes, SQL chasm-trap patterns, and comparison tables. | `query` *(required)*, `locale` (`"en"` \| `"tr"` \| `"all"`), `limit` (`1–25`, default `8`) |
 | `get_glossary_term` | Fetches the complete specification for any of the 20 Enterprise AI Ontology & MCP glossary terms, including formal definitions, SQL/ERP failure modes without an ontology, and executable ontology contract solutions. | `slug` *(required)*, `locale` (`"en"` \| `"tr"`) |
-| `get_architecture_guide` | Returns the complete Markdown text of any of the 26 architecture guides, including executive takeaways, GFM comparison tables, topologies, and technical FAQs. | `slug` *(required)*, `locale` (`"en"` \| `"tr"`) |
-| `list_ontology_catalog` | Lists all 20 glossary slugs and all 26 architecture guide slugs with one-line summaries and canonical URLs. | `locale` (`"en"` \| `"tr"`, default `"en"`) |
+| `get_architecture_guide` | Returns the complete Markdown text of any of the 32 architecture guides, including executive takeaways, GFM comparison tables, topologies, and technical FAQs. | `slug` *(required)*, `locale` (`"en"` \| `"tr"`) |
+| `list_ontology_catalog` | Lists all 20 glossary slugs and all 32 architecture guide slugs with one-line summaries and canonical URLs. | `locale` (`"en"` \| `"tr"`, default `"en"`) |
 
 ---
 
@@ -108,12 +108,12 @@ All tools carry strict MCP safety annotations (`readOnlyHint: true`, `destructiv
 
 | Resource URI | MIME Type | Contents |
 | :--- | :--- | :--- |
-| `ontoloji://llms/en` | `text/markdown` | Structured English index (`/en/llms.txt`) of core pillars, 26 guides, and 20 glossary terms. |
-| `ontoloji://llms/tr` | `text/markdown` | Structured Turkish index (`/llms.txt`) of core pillars, 26 guides, and 20 glossary terms. |
+| `ontoloji://llms/en` | `text/markdown` | Structured English index (`/en/llms.txt`) of core pillars, 32 guides, and 20 glossary terms. |
+| `ontoloji://llms/tr` | `text/markdown` | Structured Turkish index (`/llms.txt`) of core pillars, 32 guides, and 20 glossary terms. |
 | `ontoloji://glossary/en` | `text/markdown` | Complete English corpus of all 20 `DefinedTerm` entries with ERP failure modes. |
 | `ontoloji://glossary/tr` | `text/markdown` | Complete Turkish corpus of all 20 `DefinedTerm` entries (`Kurumsal İş Ontolojisi Sözlüğü`). |
-| `ontoloji://guides/en` | `text/markdown` | Complete English corpus of all 26 Enterprise AI Ontology & MCP architecture guides. |
-| `ontoloji://guides/tr` | `text/markdown` | Complete Turkish corpus of all 26 Enterprise AI Ontology & MCP architecture guides. |
+| `ontoloji://guides/en` | `text/markdown` | Complete English corpus of all 32 Enterprise AI Ontology & MCP architecture guides. |
+| `ontoloji://guides/tr` | `text/markdown` | Complete Turkish corpus of all 32 Enterprise AI Ontology & MCP architecture guides. |
 
 ---
 

@@ -1,0 +1,19 @@
+# Smithery MCP configuration (https://smithery.ai/docs)
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    properties:
+      upstreamUrl:
+        type: string
+        default: "https://ontoloji.org/mcp"
+        description: "Upstream Ontoloji.org Streamable-HTTP MCP endpoint."
+    additionalProperties: false
+  commandFunction: |-
+    (config) => ({
+      command: 'node',
+      args: [
+        './bin/ontoloji-mcp.mjs',
+        ...(config && config.upstreamUrl ? ['--url', config.upstreamUrl] : []),
+      ],
+    })

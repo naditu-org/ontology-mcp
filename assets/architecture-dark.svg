@@ -80,6 +80,6 @@
   <rect x="900" y="254" width="328" height="90" rx="10" fill="#252522" stroke="#383834"/>
   <text x="916" y="276" class="mono" font-size="12" font-weight="600" fill="#f5b400">6 ontoloji:// Markdown Corpora</text>
   <text x="916" y="296" class="mono" font-size="11.5" fill="#d8d8d2">• 20×2 DefinedTerm Specs &amp; Chasm Traps</text>
-  <text x="916" y="313" class="mono" font-size="11.5" fill="#d8d8d2">• 26×2 ERP, CRM, MES &amp; MCP Guides</text>
+  <text x="916" y="313" class="mono" font-size="11.5" fill="#d8d8d2">• 32×2 ERP, CRM, MES &amp; MCP Guides</text>
   <text x="916" y="330" class="mono" font-size="11.5" fill="#d8d8d2">• Structured EN &amp; TR llms.txt Indices</text>
 </svg>
