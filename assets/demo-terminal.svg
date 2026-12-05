@@ -24,7 +24,7 @@
   <!-- Command 2: Tool Call -->
   <text x="36" y="144" class="mono" font-size="13.5" fill="#ff6a1f">▸</text>
   <text x="54" y="144" class="mono" font-size="13.5" fill="#ffe8d6">ontoloji:search_ontology_reference</text>
-  <text x="348" y="144" class="mono" font-size="13" fill="#9a9a94">({ query: "MCP gateway vs ontology chasm trap", locale: "en", limit: 2 })</text>
+  <text x="360" y="144" class="mono" font-size="13" fill="#9a9a94">({ query: "MCP gateway vs ontology chasm trap", locale: "en", limit: 2 })</text>
 
   <!-- Response Box -->
   <rect x="36" y="164" width="1128" height="218" rx="10" fill="#191917" stroke="#2d2d2a"/>
