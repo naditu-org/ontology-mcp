@@ -7,7 +7,8 @@
 </p>
 
 <p align="center">
-  <a href="https://glama.ai/mcp/connectors/org.ontoloji/ontology-reference"><img src="https://glama.ai/mcp/connectors/org.ontoloji/ontology-reference/badges/score.svg" alt="Glama MCP Score"></a>
+  <a href="https://glama.ai/mcp/servers/naditu-org/ontoloji-mcp"><img src="https://glama.ai/mcp/servers/naditu-org/ontoloji-mcp/badges/score.svg" alt="ontoloji-mcp Glama MCP Server"></a>
+  <a href="https://glama.ai/mcp/connectors/org.ontoloji/ontology-reference"><img src="https://glama.ai/mcp/connectors/org.ontoloji/ontology-reference/badges/score.svg" alt="Glama Remote MCP Connector"></a>
   <a href="https://registry.modelcontextprotocol.io/v0/servers?search=ontoloji"><img src="https://img.shields.io/badge/MCP_Registry-org.ontoloji%2Fontology--reference-141414" alt="Official MCP Registry"></a>
   <a href="https://github.com/naditu-org/ontoloji-mcp/actions/workflows/ci.yml"><img src="https://github.com/naditu-org/ontoloji-mcp/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/Code-MIT-16a34a" alt="License: MIT"></a>
@@ -118,9 +119,10 @@ All tools carry strict MCP safety annotations (`readOnlyHint: true`, `destructiv
 
 ## Glama MCP Directory & Inspector
 
-`ontoloji-mcp` (`org.ontoloji/ontology-reference`) is verified on Glama with a **Grade A** quality and security score:
+`ontoloji-mcp` (`org.ontoloji/ontology-reference`) is listed on Glama so you can browse its tool schemas, check its quality & security score, and test it online before installing:
 
-- **Glama Connector Page**: [https://glama.ai/mcp/connectors/org.ontoloji/ontology-reference](https://glama.ai/mcp/connectors/org.ontoloji/ontology-reference)
+- **Glama MCP Server Listing**: [https://glama.ai/mcp/servers/naditu-org/ontoloji-mcp](https://glama.ai/mcp/servers/naditu-org/ontoloji-mcp)
+- **Glama Remote Connector (`Grade A`)**: [https://glama.ai/mcp/connectors/org.ontoloji/ontology-reference](https://glama.ai/mcp/connectors/org.ontoloji/ontology-reference)
 - **Test Live in Browser**: Open the [Glama MCP Inspector](https://glama.ai/mcp/inspector) and connect to `https://ontoloji.org/mcp` to inspect tool schemas and run live queries interactively.
 
 ---
