@@ -1,0 +1,44 @@
+{
+  "name": "ontoloji-mcp",
+  "version": "1.0.0",
+  "description": "Model Context Protocol (MCP) server for Ontoloji.org — bilingual (EN/TR) CC BY 4.0 Enterprise AI Ontology glossary, SQL chasm-trap patterns, and 26 ERP/CRM/MES/MCP architecture guides.",
+  "license": "MIT",
+  "author": "naditu-dev <354240491+naditu-dev@users.noreply.github.com>",
+  "type": "module",
+  "homepage": "https://ontoloji.org/en",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/naditu-org/ontoloji-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/naditu-org/ontoloji-mcp/issues"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "bin": {
+    "ontoloji-mcp": "./bin/ontoloji-mcp.mjs"
+  },
+  "files": [
+    "bin/",
+    "server.json",
+    "glama.json",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "start": "node ./bin/ontoloji-mcp.mjs",
+    "test": "node --test ./test/stdio.test.mjs"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "mcp-server",
+    "ontology",
+    "enterprise-ai",
+    "semantic-layer",
+    "knowledge-graph",
+    "erp",
+    "ontoloji"
+  ]
+}

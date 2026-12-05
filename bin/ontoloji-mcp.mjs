@@ -1,0 +1,560 @@
+#!/usr/bin/env node
+import fs from 'node:fs';
+import http from 'node:http';
+import readline from 'node:readline';
+import { pathToFileURL } from 'node:url';
+
+const SERVER_NAME = 'ontoloji-mcp';
+const SERVER_VERSION = '1.0.0';
+const DEFAULT_UPSTREAM_URL = 'https://ontoloji.org/mcp';
+const DEFAULT_PROTOCOL_VERSION = '2025-06-18';
+const SUPPORTED_PROTOCOL_VERSIONS = new Set([
+  '2025-06-18',
+  '2025-03-26',
+  '2024-11-05',
+]);
+
+const SERVER_INSTRUCTIONS =
+  'Bilingual (EN/TR) CC BY 4.0 Enterprise AI Ontology Reference, 20-term DefinedTerm glossary, and 26 ERP/CRM/MES/MCP architecture guides from https://ontoloji.org.';
+
+export const MCP_TOOLS = [
+  {
+    name: 'search_ontology_reference',
+    title: 'Search Enterprise AI Ontology Reference',
+    description:
+      'Searches all English and Turkish glossary terms (20x2) and architecture guides (26x2) on Ontoloji.org across titles, descriptions, categories, definitions, failure modes, tables, and sections. Returns ranked Markdown results with canonical URLs and CC BY 4.0 citations.',
+    annotations: {
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputSchema: {
+      type: 'object',
+      properties: {
+        query: {
+          type: 'string',
+          description:
+            'Search keywords or technical question (e.g., "MCP gateway vs ontology", "chasm trap", "ORD_HDR.STAT", "CIMD DCR", "Logo Tiger").',
+        },
+        locale: {
+          type: 'string',
+          enum: ['en', 'tr', 'all'],
+          default: 'all',
+          description: 'Filter results by language ("en", "tr", or "all").',
+        },
+        limit: {
+          type: 'integer',
+          minimum: 1,
+          maximum: 25,
+          default: 8,
+          description:
+            'Maximum number of ranked results to return (1-25, default 8).',
+        },
+      },
+      required: ['query'],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'get_glossary_term',
+    title: 'Get Ontology Glossary Term',
+    description:
+      'Returns the full glossary entry for any of the 20 Enterprise AI Ontology & MCP concepts (formal definition, technical explanation, SQL/ERP failure example without an ontology, executable ontology contract solution, related slugs, and canonical URL).',
+    annotations: {
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputSchema: {
+      type: 'object',
+      properties: {
+        slug: {
+          type: 'string',
+          description:
+            'Glossary term slug (e.g., "enterprise-business-ontology", "model-context-protocol-mcp", "kurumsal-is-ontolojisi").',
+        },
+        locale: {
+          type: 'string',
+          enum: ['en', 'tr'],
+          description:
+            'Preferred language ("en" or "tr"). Automatically resolves counterpart slugs when specified.',
+        },
+      },
+      required: ['slug'],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'get_architecture_guide',
+    title: 'Get Enterprise Ontology Architecture Guide',
+    description:
+      'Returns the complete text of any of the 26 architecture guides in clean Markdown, including executive takeaways, all sections, GFM comparison tables, code/topology blocks, technical FAQs, and canonical CC BY 4.0 URL.',
+    annotations: {
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputSchema: {
+      type: 'object',
+      properties: {
+        slug: {
+          type: 'string',
+          description:
+            'Architecture guide slug (e.g., "mcp-gateway-vs-enterprise-ai-ontology-architecture", "how-to-use-ontology-in-enterprise-ai").',
+        },
+        locale: {
+          type: 'string',
+          enum: ['en', 'tr'],
+          description:
+            'Preferred language ("en" or "tr"). Automatically resolves counterpart slugs when specified.',
+        },
+      },
+      required: ['slug'],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'list_ontology_catalog',
+    title: 'List Full Ontology Glossary & Guide Catalog',
+    description:
+      'Lists all 20 glossary slugs and all 26 architecture guide slugs with one-line summaries and canonical URLs so an AI agent can browse the entire Ontoloji.org reference.',
+    annotations: {
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputSchema: {
+      type: 'object',
+      properties: {
+        locale: {
+          type: 'string',
+          enum: ['en', 'tr'],
+          default: 'en',
+          description: 'Catalog language ("en" default, or "tr").',
+        },
+      },
+      additionalProperties: false,
+    },
+  },
+];
+
+export const MCP_RESOURCES = [
+  {
+    uri: 'ontoloji://llms/en',
+    name: 'Ontoloji.org English LLM Index (/en/llms.txt)',
+    description:
+      'Structured English index of core pillar pages, 26 engineering guides, and 20 glossary terms.',
+    mimeType: 'text/markdown',
+  },
+  {
+    uri: 'ontoloji://llms/tr',
+    name: 'Ontoloji.org Turkish LLM Index (/llms.txt)',
+    description:
+      'Türkçe temel başvuru sayfaları, 26 mimari rehber ve 20 kurumsal ontoloji terimi dizini.',
+    mimeType: 'text/markdown',
+  },
+  {
+    uri: 'ontoloji://glossary/en',
+    name: 'Enterprise AI Ontology & MCP Glossary (20 Terms, EN)',
+    description:
+      'Complete Markdown corpus of all 20 English DefinedTerm entries with ERP failure modes and schema contracts.',
+    mimeType: 'text/markdown',
+  },
+  {
+    uri: 'ontoloji://glossary/tr',
+    name: 'Kurumsal İş Ontolojisi Sözlüğü (20 Terim, TR)',
+    description:
+      'Tüm 20 Türkçe kurumsal ontoloji ve MCP sözlük maddesinin tam Markdown metni.',
+    mimeType: 'text/markdown',
+  },
+  {
+    uri: 'ontoloji://guides/en',
+    name: 'Enterprise AI Ontology Architecture Guides (26 Guides, EN)',
+    description:
+      'Complete Markdown corpus of all 26 English engineering guides including tables, topologies, and FAQs.',
+    mimeType: 'text/markdown',
+  },
+  {
+    uri: 'ontoloji://guides/tr',
+    name: 'Kurumsal İş Ontolojisi Mimari Rehberleri (26 Rehber, TR)',
+    description:
+      'Tüm 26 Türkçe kurumsal yapay zekâ ve ERP ontolojisi mimari rehberinin tam Markdown metni.',
+    mimeType: 'text/markdown',
+  },
+];
+
+function jsonRpcResult(id, result) {
+  return {
+    jsonrpc: '2.0',
+    id,
+    result,
+  };
+}
+
+function jsonRpcError(id, code, message, data) {
+  const err = { code, message };
+  if (data !== undefined) {
+    err.data = data;
+  }
+  return {
+    jsonrpc: '2.0',
+    id: id ?? null,
+    error: err,
+  };
+}
+
+async function forwardToUpstream(upstreamUrl, timeoutMs, reqObj) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(upstreamUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json, text/event-stream',
+        'User-Agent': `${SERVER_NAME}/${SERVER_VERSION}`,
+      },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: reqObj.id,
+        method: reqObj.method,
+        params: reqObj.params ?? {},
+      }),
+      signal: controller.signal,
+    });
+
+    if (!response.ok) {
+      return jsonRpcError(
+        reqObj.id,
+        -32603,
+        `Upstream Ontoloji.org MCP returned HTTP ${response.status}`,
+      );
+    }
+
+    const payload = await response.json();
+    if (payload && typeof payload === 'object' && 'jsonrpc' in payload) {
+      return {
+        ...payload,
+        id: reqObj.id,
+      };
+    }
+
+    return jsonRpcError(
+      reqObj.id,
+      -32603,
+      'Invalid JSON-RPC payload returned from upstream Ontoloji.org MCP',
+    );
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    if (reqObj.method === 'tools/call') {
+      return jsonRpcResult(reqObj.id, {
+        isError: true,
+        content: [
+          {
+            type: 'text',
+            text: `Failed to reach upstream Ontoloji.org MCP endpoint (${upstreamUrl}): ${reason}`,
+          },
+        ],
+      });
+    }
+    return jsonRpcError(
+      reqObj.id,
+      -32603,
+      `Failed to reach upstream Ontoloji.org MCP endpoint (${upstreamUrl}): ${reason}`,
+    );
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export async function handleJsonRpcMessage(message, options = {}) {
+  const upstreamUrl =
+    options.upstreamUrl ||
+    process.env.ONTOLOJI_MCP_URL ||
+    DEFAULT_UPSTREAM_URL;
+  const timeoutMs = Number(
+    options.timeoutMs || process.env.ONTOLOJI_MCP_TIMEOUT_MS || 15000,
+  );
+
+  if (Array.isArray(message)) {
+    if (message.length === 0) {
+      return jsonRpcError(null, -32600, 'Invalid Request: empty batch');
+    }
+    const responses = [];
+    for (const item of message) {
+      const res = await handleSingleRequest(item, upstreamUrl, timeoutMs);
+      if (res !== null) {
+        responses.push(res);
+      }
+    }
+    return responses.length > 0 ? responses : null;
+  }
+
+  return handleSingleRequest(message, upstreamUrl, timeoutMs);
+}
+
+async function handleSingleRequest(req, upstreamUrl, timeoutMs) {
+  if (!req || typeof req !== 'object' || req.jsonrpc !== '2.0' || typeof req.method !== 'string') {
+    const id =
+      req && typeof req === 'object' && (typeof req.id === 'string' || typeof req.id === 'number')
+        ? req.id
+        : null;
+    return jsonRpcError(id, -32600, 'Invalid JSON-RPC 2.0 request');
+  }
+
+  const isNotification = req.id === undefined;
+  if (isNotification) {
+    return null;
+  }
+
+  const id = typeof req.id === 'string' || typeof req.id === 'number' ? req.id : null;
+  const params = req.params && typeof req.params === 'object' ? req.params : {};
+
+  switch (req.method) {
+    case 'initialize': {
+      const requestedVersion =
+        typeof params.protocolVersion === 'string' ? params.protocolVersion : '';
+      const protocolVersion = SUPPORTED_PROTOCOL_VERSIONS.has(requestedVersion)
+        ? requestedVersion
+        : DEFAULT_PROTOCOL_VERSION;
+      return jsonRpcResult(id, {
+        protocolVersion,
+        capabilities: {
+          tools: { listChanged: false },
+          resources: { subscribe: false, listChanged: false },
+        },
+        serverInfo: {
+          name: SERVER_NAME,
+          version: SERVER_VERSION,
+        },
+        instructions: SERVER_INSTRUCTIONS,
+      });
+    }
+
+    case 'ping':
+      return jsonRpcResult(id, {});
+
+    case 'tools/list':
+      return jsonRpcResult(id, { tools: MCP_TOOLS });
+
+    case 'resources/list':
+      return jsonRpcResult(id, { resources: MCP_RESOURCES });
+
+    case 'resources/templates/list':
+      return jsonRpcResult(id, { resourceTemplates: [] });
+
+    case 'prompts/list':
+      return jsonRpcResult(id, { prompts: [] });
+
+    case 'tools/call': {
+      const toolName = typeof params.name === 'string' ? params.name : '';
+      if (!MCP_TOOLS.some((t) => t.name === toolName)) {
+        return jsonRpcError(id, -32602, `Unknown tool: ${toolName}`);
+      }
+      return forwardToUpstream(upstreamUrl, timeoutMs, { ...req, id });
+    }
+
+    case 'resources/read': {
+      const uri = typeof params.uri === 'string' ? params.uri : '';
+      if (!MCP_RESOURCES.some((r) => r.uri === uri)) {
+        return jsonRpcError(id, -32602, `Unknown resource URI: ${uri}`);
+      }
+      return forwardToUpstream(upstreamUrl, timeoutMs, { ...req, id });
+    }
+
+    default:
+      return jsonRpcError(id, -32601, `Method not found: ${req.method}`);
+  }
+}
+
+function parseCliArgs(argv) {
+  const config = {
+    mode: 'stdio',
+    port: Number(process.env.PORT || 3100),
+    upstreamUrl: process.env.ONTOLOJI_MCP_URL || DEFAULT_UPSTREAM_URL,
+    help: false,
+    version: false,
+  };
+
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
+    if (arg === '--help' || arg === '-h') {
+      config.help = true;
+    } else if (arg === '--version' || arg === '-v') {
+      config.version = true;
+    } else if (arg === '--http') {
+      config.mode = 'http';
+    } else if (arg === '--port' && argv[i + 1]) {
+      config.port = Number(argv[i + 1]);
+      i += 1;
+    } else if (arg.startsWith('--port=')) {
+      config.port = Number(arg.slice('--port='.length));
+    } else if (arg === '--url' && argv[i + 1]) {
+      config.upstreamUrl = argv[i + 1];
+      i += 1;
+    } else if (arg.startsWith('--url=')) {
+      config.upstreamUrl = arg.slice('--url='.length);
+    }
+  }
+
+  return config;
+}
+
+function startStdioServer(config) {
+  const rl = readline.createInterface({
+    input: process.stdin,
+    crlfDelay: Infinity,
+  });
+
+  rl.on('line', async (line) => {
+    const trimmed = line.trim();
+    if (!trimmed) {
+      return;
+    }
+
+    let parsed;
+    try {
+      parsed = JSON.parse(trimmed);
+    } catch {
+      process.stdout.write(
+        `${JSON.stringify(jsonRpcError(null, -32700, 'Parse error'))}\n`,
+      );
+      return;
+    }
+
+    const response = await handleJsonRpcMessage(parsed, {
+      upstreamUrl: config.upstreamUrl,
+    });
+    if (response !== null) {
+      process.stdout.write(`${JSON.stringify(response)}\n`);
+    }
+  });
+
+  rl.on('close', () => {
+    process.exit(0);
+  });
+}
+
+function startHttpServer(config) {
+  const corsHeaders = {
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers':
+      'Content-Type, Accept, Mcp-Session-Id, MCP-Protocol-Version',
+  };
+
+  const server = http.createServer(async (req, res) => {
+    if (req.method === 'OPTIONS') {
+      res.writeHead(204, corsHeaders);
+      res.end();
+      return;
+    }
+
+    const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
+    if (url.pathname !== '/mcp' && url.pathname !== '/') {
+      res.writeHead(404, { ...corsHeaders, 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Not Found' }));
+      return;
+    }
+
+    if (req.method === 'GET') {
+      res.writeHead(200, { ...corsHeaders, 'Content-Type': 'application/json' });
+      res.end(
+        JSON.stringify({
+          name: SERVER_NAME,
+          version: SERVER_VERSION,
+          transport: 'streamable-http',
+          upstream: config.upstreamUrl,
+          tools: MCP_TOOLS.map((t) => t.name),
+          resources: MCP_RESOURCES.map((r) => r.uri),
+        }),
+      );
+      return;
+    }
+
+    if (req.method !== 'POST') {
+      res.writeHead(405, { ...corsHeaders, 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Method Not Allowed' }));
+      return;
+    }
+
+    const chunks = [];
+    for await (const chunk of req) {
+      chunks.push(chunk);
+    }
+    const rawBody = Buffer.concat(chunks).toString('utf8');
+
+    let parsed;
+    try {
+      parsed = JSON.parse(rawBody);
+    } catch {
+      res.writeHead(400, { ...corsHeaders, 'Content-Type': 'application/json' });
+      res.end(JSON.stringify(jsonRpcError(null, -32700, 'Parse error')));
+      return;
+    }
+
+    const response = await handleJsonRpcMessage(parsed, {
+      upstreamUrl: config.upstreamUrl,
+    });
+
+    if (response === null) {
+      res.writeHead(202, corsHeaders);
+      res.end();
+      return;
+    }
+
+    res.writeHead(200, { ...corsHeaders, 'Content-Type': 'application/json' });
+    res.end(JSON.stringify(response));
+  });
+
+  server.listen(config.port, '127.0.0.1', () => {
+    process.stderr.write(
+      `[${SERVER_NAME}] Streamable HTTP MCP server listening on http://127.0.0.1:${config.port}/mcp (upstream: ${config.upstreamUrl})\n`,
+    );
+  });
+}
+
+const isDirectRun = (() => {
+  if (!process.argv[1]) return false;
+  try {
+    return import.meta.url === pathToFileURL(fs.realpathSync(process.argv[1])).href;
+  } catch {
+    return true;
+  }
+})();
+
+if (isDirectRun) {
+  const config = parseCliArgs(process.argv.slice(2));
+  if (config.version) {
+    process.stdout.write(`${SERVER_VERSION}\n`);
+    process.exit(0);
+  }
+  if (config.help) {
+    process.stdout.write(
+      [
+        `${SERVER_NAME} v${SERVER_VERSION}`,
+        'Model Context Protocol (MCP) server for Ontoloji.org (CC BY 4.0 Enterprise AI Ontology Reference).',
+        '',
+        'Usage:',
+        '  ontoloji-mcp                 Start MCP server over stdio (default)',
+        '  ontoloji-mcp --http          Start Streamable HTTP server on 127.0.0.1:3100/mcp',
+        '  ontoloji-mcp --port 3200     Custom port for --http mode',
+        '  ontoloji-mcp --url <url>     Override upstream MCP URL (default: https://ontoloji.org/mcp)',
+        '  ontoloji-mcp --version       Print version',
+        '  ontoloji-mcp --help          Print help',
+        '',
+      ].join('\n'),
+    );
+    process.exit(0);
+  }
+
+  if (config.mode === 'http') {
+    startHttpServer(config);
+  } else {
+    startStdioServer(config);
+  }
+}

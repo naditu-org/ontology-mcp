@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "org.ontoloji/ontology-reference",
+  "title": "Ontoloji.org — Enterprise AI Ontology Reference",
+  "description": "Bilingual CC BY 4.0 Enterprise AI Ontology glossary and 26 ERP, CRM, MES & MCP guides.",
+  "websiteUrl": "https://ontoloji.org/en",
+  "repository": {
+    "url": "https://github.com/naditu-org/ontoloji-mcp",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://ontoloji.org/mcp"
+    }
+  ]
+}
