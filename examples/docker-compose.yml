@@ -1,0 +1,12 @@
+services:
+  ontoloji-mcp:
+    build: ..
+    command: ["--http", "--port", "3100"]
+    ports:
+      - "127.0.0.1:3100:3100"
+    environment:
+      - ONTOLOJI_MCP_URL=https://ontoloji.org/mcp
+      - ONTOLOJI_MCP_TIMEOUT_MS=15000
+    read_only: true
+    security_opt:
+      - no-new-privileges:true

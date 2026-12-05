@@ -1,30 +1,56 @@
-# ontoloji-mcp
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/hero-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="./assets/hero-light.png">
+    <img alt="ontoloji-mcp — Enterprise AI Ontology & MCP Reference Server" src="./assets/hero-dark.png" width="100%">
+  </picture>
+</p>
 
-[![Glama MCP Score](https://glama.ai/mcp/connectors/org.ontoloji/ontology-reference/badges/score.svg)](https://glama.ai/mcp/connectors/org.ontoloji/ontology-reference)
-[![Official MCP Registry](https://img.shields.io/badge/MCP_Registry-org.ontoloji%2Fontology--reference-0f172a)](https://registry.modelcontextprotocol.io/v0/servers?search=ontoloji)
-[![License: MIT](https://img.shields.io/badge/Code-MIT-16a34a)](./LICENSE)
-[![Content: CC BY 4.0](https://img.shields.io/badge/Reference_Corpus-CC_BY_4.0-2563eb)](https://ontoloji.org/en)
+<p align="center">
+  <a href="https://glama.ai/mcp/connectors/org.ontoloji/ontology-reference"><img src="https://glama.ai/mcp/connectors/org.ontoloji/ontology-reference/badges/score.svg" alt="Glama MCP Score"></a>
+  <a href="https://registry.modelcontextprotocol.io/v0/servers?search=ontoloji"><img src="https://img.shields.io/badge/MCP_Registry-org.ontoloji%2Fontology--reference-141414" alt="Official MCP Registry"></a>
+  <a href="https://github.com/naditu-org/ontoloji-mcp/actions/workflows/ci.yml"><img src="https://github.com/naditu-org/ontoloji-mcp/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/Code-MIT-16a34a" alt="License: MIT"></a>
+  <a href="https://ontoloji.org/en"><img src="https://img.shields.io/badge/Corpus-CC_BY_4.0-ea580c" alt="Reference Corpus: CC BY 4.0"></a>
+</p>
 
 Zero-dependency **Model Context Protocol (MCP)** server for **[Ontoloji.org](https://ontoloji.org/en)** — the open, bilingual (English & Turkish) CC BY 4.0 **Enterprise AI Ontology Reference** covering **20 `DefinedTerm` glossary specifications** and **26 ERP, CRM, MES, SQL chasm-trap, and MCP governance architecture guides**.
 
-Works both ways:
-1. **Zero-install Remote Streamable HTTP** directly against `https://ontoloji.org/mcp` (no API keys, no registration).
-2. **Local `stdio` or Docker MCP Server** via `npx -y github:naditu-org/ontoloji-mcp` with offline tool/resource schema introspection and live query execution.
+---
+
+## Architecture & Dual-Transport Topology
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/architecture-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./assets/architecture-light.svg">
+    <img alt="ontoloji-mcp dual-transport architecture diagram" src="./assets/architecture-dark.svg" width="100%">
+  </picture>
+</p>
+
+1. **Zero-Install Remote Streamable HTTP (`https://ontoloji.org/mcp`)** — Connect any Streamable-HTTP MCP host directly with zero API keys, zero registration, and stateless read-only execution.
+2. **Local `stdio` or Docker MCP Server (`npx -y github:naditu-org/ontoloji-mcp`)** — Embeds static `initialize`, `tools/list`, and `resources/list` schemas for instant offline startup and container inspection while proxying live corpus queries upstream.
+
+### Live Query Preview
+
+<p align="center">
+  <img alt="ontoloji-mcp terminal search_ontology_reference preview" src="./assets/demo-terminal.svg" width="100%">
+</p>
 
 ---
 
 ## Quickstart
 
-### Option A — Remote Streamable HTTP (Zero Install)
+Ready-to-copy client config files are also provided in [`./examples/`](./examples/).
 
-Point any Streamable-HTTP MCP client directly to `https://ontoloji.org/mcp`:
+### Option A — Remote Streamable HTTP (Zero Install)
 
 **Claude Code**
 ```bash
 claude mcp add --transport http ontoloji https://ontoloji.org/mcp
 ```
 
-**Cursor / VS Code / MCP Clients (`mcp.json`)**
+**Cursor / VS Code / MCP Clients ([`examples/cursor_mcp.json`](./examples/cursor_mcp.json))**
 ```json
 {
   "mcpServers": {
@@ -37,7 +63,7 @@ claude mcp add --transport http ontoloji https://ontoloji.org/mcp
 
 ### Option B — Local `stdio` Package (`npx` / Node.js `>=20`)
 
-For desktop clients that require `stdio` transport (such as Claude Desktop) or local container sandboxes:
+For desktop clients that require `stdio` transport (such as Claude Desktop — see [`examples/claude_desktop_config.json`](./examples/claude_desktop_config.json)):
 
 ```json
 {
@@ -55,7 +81,7 @@ For desktop clients that require `stdio` transport (such as Claude Desktop) or l
 claude mcp add ontoloji -- npx -y github:naditu-org/ontoloji-mcp
 ```
 
-### Option C — Docker
+### Option C — Docker ([`examples/docker-compose.yml`](./examples/docker-compose.yml))
 
 ```bash
 docker build -t ontoloji-mcp .
@@ -114,19 +140,14 @@ All tools carry strict MCP safety annotations (`readOnlyHint: true`, `destructiv
 ## Architecture Context & Maintainer
 
 - **Open Reference Corpus (CC BY 4.0)**: [Ontoloji.org](https://ontoloji.org/en) — vendor-neutral definitions and reference patterns for enterprise business ontologies, deterministic semantic joins across ERP/CRM/MES schemas (`SAP S/4HANA`, `Logo Tiger`, `Netsis`, `Mikro`, `Oracle NetSuite`, `Dynamics 365`), and MCP governance.
-- **Production Runtime Architecture**: Maintained by the engineering team at **[Naditu](https://naditu.com/ontology)** — see the [Naditu MCP Tools & Policy Reference](https://naditu.com/docs/mcp-tools) and [MCP Gateway vs. Enterprise AI Ontology Guide](https://ontoloji.org/en/guides/mcp-gateway-vs-enterprise-ai-ontology-architecture).
+- **Production Runtime Architecture**: Maintained by the engineering team at **[Naditu](https://naditu.com/ontology)** — see the [Naditu MCP Tools & Policy Reference](https://naditu.com/docs/mcp-tools), [Connectors Architecture](https://naditu.com/connectors), and [MCP Gateway vs. Enterprise AI Ontology Guide](https://ontoloji.org/en/guides/mcp-gateway-vs-enterprise-ai-ontology-architecture).
 
 ---
 
-## Development & Testing
+## Development, Security & License
 
-Requires Node.js `>=20.0.0` (zero external npm packages):
-
-```bash
-npm test
-```
-
-## License
-
-- Server source code in this repository: **MIT License** ([LICENSE](./LICENSE)).
-- Reference corpus served from `https://ontoloji.org`: **Creative Commons Attribution 4.0 International (CC BY 4.0)**.
+- **Tests**: `npm test` (Node.js `>=20.0.0`, zero external npm packages)
+- **Contributing**: See [CONTRIBUTING.md](./CONTRIBUTING.md)
+- **Security Policy**: See [SECURITY.md](./SECURITY.md)
+- **Server Code License**: **MIT License** ([LICENSE](./LICENSE))
+- **Reference Corpus License**: **Creative Commons Attribution 4.0 International (CC BY 4.0)** ([Ontoloji.org](https://ontoloji.org/en))

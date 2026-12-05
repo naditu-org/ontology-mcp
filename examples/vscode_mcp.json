@@ -1,0 +1,8 @@
+{
+  "servers": {
+    "ontoloji": {
+      "type": "http",
+      "url": "https://ontoloji.org/mcp"
+    }
+  }
+}

@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" fill="none">
+  <style>
+    .sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; }
+  </style>
+
+  <!-- Outer Canvas -->
+  <rect x="1" y="1" width="1198" height="358" rx="18" fill="#f7f7f5" stroke="#deded8" stroke-width="2"/>
+
+  <!-- Header bar -->
+  <rect x="36" y="28" width="10" height="10" fill="#ff6a1f"/>
+  <text x="56" y="38" class="mono" font-size="13" fill="#55554f" letter-spacing="0.4">ARCHITECTURE · DUAL-TRANSPORT MCP TOPOLOGY (READ-ONLY · ZERO-INSTALL OR LOCAL STDIO)</text>
+
+  <!-- Column 1: AI Hosts -->
+  <rect x="36" y="64" width="276" height="262" rx="14" fill="#ffffff" stroke="#dfdfd9" stroke-width="1.5"/>
+  <text x="58" y="96" class="sans" font-size="15" font-weight="600" fill="#161616">AI Hosts &amp; Coding Agents</text>
+  <text x="58" y="116" class="sans" font-size="12" fill="#666660">Any MCP 2025-06-18 / 2025-03-26 client</text>
+
+  <rect x="56" y="134" width="236" height="38" rx="8" fill="#f7f7f5" stroke="#e4e4de"/>
+  <circle cx="74" cy="153" r="4" fill="#ff6a1f"/>
+  <text x="88" y="158" class="mono" font-size="13" fill="#1e1e1c">Claude Code &amp; Desktop</text>
+
+  <rect x="56" y="182" width="236" height="38" rx="8" fill="#f7f7f5" stroke="#e4e4de"/>
+  <circle cx="74" cy="201" r="4" fill="#d97706"/>
+  <text x="88" y="206" class="mono" font-size="13" fill="#1e1e1c">Cursor / VS Code / Windsurf</text>
+
+  <rect x="56" y="230" width="236" height="38" rx="8" fill="#f7f7f5" stroke="#e4e4de"/>
+  <circle cx="74" cy="249" r="4" fill="#16a34a"/>
+  <text x="88" y="254" class="mono" font-size="13" fill="#1e1e1c">Glama Inspector &amp; Custom SDK</text>
+
+  <text x="58" y="302" class="mono" font-size="11" fill="#666660">JSON-RPC 2.0 · Read-Only Hints</text>
+
+  <!-- Arrows Col 1 -> Col 2 -->
+  <path d="M312 138 H382" stroke="#ea580c" stroke-width="2" stroke-dasharray="5 4"/>
+  <polygon points="388,138 379,133 379,143" fill="#ea580c"/>
+  <text x="322" y="128" class="mono" font-size="10" fill="#c2410c">HTTPS</text>
+
+  <path d="M312 246 H382" stroke="#b45309" stroke-width="2"/>
+  <polygon points="388,246 379,241 379,251" fill="#b45309"/>
+  <text x="324" y="236" class="mono" font-size="10" fill="#b45309">stdio</text>
+
+  <!-- Column 2: Transport Options -->
+  <!-- Top card: Remote Streamable HTTP -->
+  <rect x="392" y="64" width="356" height="120" rx="14" fill="#fffaf5" stroke="#ff6a1f" stroke-width="1.5"/>
+  <rect x="412" y="82" width="88" height="20" rx="10" fill="#ffe8d6"/>
+  <text x="424" y="96" class="mono" font-size="11" font-weight="600" fill="#c2410c">OPTION A</text>
+  <text x="510" y="97" class="sans" font-size="14" font-weight="600" fill="#161616">Remote Streamable HTTP</text>
+  <text x="412" y="124" class="mono" font-size="13" font-weight="600" fill="#9a3412">https://ontoloji.org/mcp</text>
+  <text x="412" y="148" class="sans" font-size="12" fill="#4a4a45">Zero install · Stateless · No API key required</text>
+  <text x="412" y="168" class="mono" font-size="11" fill="#666660">Official Registry: org.ontoloji/ontology-reference</text>
+
+  <!-- Bottom card: Local stdio / Docker -->
+  <rect x="392" y="206" width="356" height="120" rx="14" fill="#ffffff" stroke="#cfcfc8" stroke-width="1.5"/>
+  <rect x="412" y="224" width="88" height="20" rx="10" fill="#fef3c7"/>
+  <text x="424" y="238" class="mono" font-size="11" font-weight="600" fill="#b45309">OPTION B</text>
+  <text x="510" y="239" class="sans" font-size="14" font-weight="600" fill="#161616">Local stdio &amp; Docker Package</text>
+  <text x="412" y="266" class="mono" font-size="12.5" fill="#1e1e1c">npx -y github:naditu-org/ontoloji-mcp</text>
+  <text x="412" y="290" class="sans" font-size="12" fill="#4a4a45">Offline schema introspection · 0 npm dependencies</text>
+  <text x="412" y="310" class="mono" font-size="11" fill="#666660">Proxies live tools/call &amp; resources/read upstream</text>
+
+  <!-- Arrows Col 2 -> Col 3 -->
+  <path d="M748 138 H816" stroke="#ea580c" stroke-width="2"/>
+  <polygon points="822,138 813,133 813,143" fill="#ea580c"/>
+
+  <path d="M748 266 C784 266, 780 198, 816 198" stroke="#b45309" stroke-width="2"/>
+  <polygon points="822,198 813,193 813,203" fill="#b45309"/>
+
+  <!-- Column 3: Ontoloji.org Knowledge Engine -->
+  <rect x="826" y="64" width="338" height="262" rx="14" fill="#ffffff" stroke="#dfdfd9" stroke-width="1.5"/>
+  <text x="848" y="96" class="sans" font-size="15" font-weight="600" fill="#161616">Ontoloji.org Corpus (CC BY 4.0)</text>
+  <text x="848" y="116" class="sans" font-size="12" fill="#666660">Bilingual (EN / TR) Enterprise AI Reference</text>
+
+  <rect x="846" y="132" width="298" height="82" rx="10" fill="#f7f7f5" stroke="#e4e4de"/>
+  <text x="862" y="154" class="mono" font-size="12" font-weight="600" fill="#c2410c">4 Read-Only Tools</text>
+  <text x="862" y="174" class="mono" font-size="11.5" fill="#262624">• search_ontology_reference</text>
+  <text x="862" y="191" class="mono" font-size="11.5" fill="#262624">• get_glossary_term / get_architecture_guide</text>
+  <text x="862" y="208" class="mono" font-size="11.5" fill="#262624">• list_ontology_catalog</text>
+
+  <rect x="846" y="226" width="298" height="82" rx="10" fill="#f7f7f5" stroke="#e4e4de"/>
+  <text x="862" y="248" class="mono" font-size="12" font-weight="600" fill="#b45309">6 ontoloji:// Markdown Corpora</text>
+  <text x="862" y="268" class="mono" font-size="11.5" fill="#262624">• 20×2 DefinedTerm Specs &amp; Chasm Traps</text>
+  <text x="862" y="285" class="mono" font-size="11.5" fill="#262624">• 26×2 ERP, CRM, MES &amp; MCP Guides</text>
+  <text x="862" y="302" class="mono" font-size="11.5" fill="#262624">• Structured EN &amp; TR llms.txt Indices</text>
+</svg>
