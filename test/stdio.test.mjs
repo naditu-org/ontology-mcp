@@ -116,7 +116,7 @@ describe('ontoloji-mcp stdio server', () => {
     assert.equal(res.jsonrpc, '2.0');
     assert.equal(res.result.protocolVersion, '2025-06-18');
     assert.equal(res.result.serverInfo.name, 'ontoloji-mcp');
-    assert.equal(res.result.serverInfo.version, '1.0.2');
+    assert.equal(res.result.serverInfo.version, '1.0.3');
 
     // Notification must not emit a response or break subsequent requests
     child.stdin.write(

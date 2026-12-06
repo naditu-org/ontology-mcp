@@ -1,7 +1,7 @@
 {
   "name": "ontoloji-mcp",
-  "version": "1.0.2",
-  "description": "Model Context Protocol (MCP) server for Ontoloji.org — bilingual (EN/TR) CC BY 4.0 Enterprise AI Ontology glossary, SQL chasm-trap patterns, and 32 ERP/CRM/MES/MCP architecture guides.",
+  "version": "1.0.3",
+  "description": "Model Context Protocol (MCP) server for Ontoloji.org — bilingual (EN/TR) CC BY 4.0 Enterprise AI Ontology 23-term DefinedTerm glossary, SQL chasm-trap patterns, and 33 ERP/CRM/MES/MCP architecture guides.",
   "license": "MIT",
   "author": "naditu-dev <354240491+naditu-dev@users.noreply.github.com>",
   "type": "module",
