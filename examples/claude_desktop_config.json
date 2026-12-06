@@ -2,7 +2,7 @@
   "mcpServers": {
     "ontoloji": {
       "command": "npx",
-      "args": ["-y", "github:naditu-org/ontoloji-mcp"]
+      "args": ["-y", "github:naditu-org/ontology-mcp"]
     }
   }
 }

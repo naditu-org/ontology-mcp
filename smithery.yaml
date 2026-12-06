@@ -13,7 +13,7 @@ startCommand:
     (config) => ({
       command: 'node',
       args: [
-        './bin/ontoloji-mcp.mjs',
+        './bin/ontology-mcp.mjs',
         ...(config && config.upstreamUrl ? ['--url', config.upstreamUrl] : []),
       ],
     })

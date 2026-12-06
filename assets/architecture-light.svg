@@ -54,7 +54,7 @@
   <rect x="438" y="246" width="98" height="22" rx="11" fill="#fef3c7"/>
   <text x="487" y="261" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="#b45309">OPTION B</text>
   <text x="548" y="262" class="sans" font-size="14" font-weight="600" fill="#161616">Local stdio &amp; Docker Package</text>
-  <text x="438" y="294" class="mono" font-size="12.5" fill="#1e1e1c">npx -y github:naditu-org/ontoloji-mcp</text>
+  <text x="438" y="294" class="mono" font-size="12.5" fill="#1e1e1c">npx -y github:naditu-org/ontology-mcp</text>
   <text x="438" y="319" class="sans" font-size="12" fill="#4a4a45">Offline schema introspection · 0 npm dependencies</text>
   <text x="438" y="342" class="mono" font-size="11" fill="#666660">Proxies live tools/call &amp; resources/read upstream</text>
 
@@ -80,6 +80,6 @@
   <rect x="900" y="254" width="328" height="90" rx="10" fill="#f7f7f5" stroke="#e4e4de"/>
   <text x="916" y="276" class="mono" font-size="12" font-weight="600" fill="#b45309">6 ontoloji:// Markdown Corpora</text>
   <text x="916" y="296" class="mono" font-size="11.5" fill="#262624">• 23×2 DefinedTerm Specs &amp; Chasm Traps</text>
-  <text x="916" y="313" class="mono" font-size="11.5" fill="#262624">• 33×2 ERP, CRM, MES &amp; MCP Guides</text>
+  <text x="916" y="313" class="mono" font-size="11.5" fill="#262624">• 35×2 ERP, CRM, MES &amp; MCP Guides</text>
   <text x="916" y="330" class="mono" font-size="11.5" fill="#262624">• Structured EN &amp; TR llms.txt Indices</text>
 </svg>

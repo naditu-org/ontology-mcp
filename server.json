@@ -2,13 +2,13 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "org.ontoloji/ontology-reference",
   "title": "Ontoloji.org — Enterprise AI Ontology Reference",
-  "description": "Bilingual CC BY 4.0 Enterprise AI Ontology 23-term glossary and 33 ERP, CRM, MES & MCP guides.",
+  "description": "Bilingual CC BY 4.0 Enterprise AI Ontology 23-term glossary and 35 ERP, CRM, MES & MCP guides.",
   "websiteUrl": "https://ontoloji.org/en",
   "repository": {
-    "url": "https://github.com/naditu-org/ontoloji-mcp",
+    "url": "https://github.com/naditu-org/ontology-mcp",
     "source": "github"
   },
-  "version": "1.0.3",
+  "version": "1.0.4",
   "remotes": [
     {
       "type": "streamable-http",

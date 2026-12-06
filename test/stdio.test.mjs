@@ -5,9 +5,9 @@ import readline from 'node:readline';
 import { after, before, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-const BIN_PATH = fileURLToPath(new URL('../bin/ontoloji-mcp.mjs', import.meta.url));
+const BIN_PATH = fileURLToPath(new URL('../bin/ontology-mcp.mjs', import.meta.url));
 
-describe('ontoloji-mcp stdio server', () => {
+describe('ontology-mcp stdio server', () => {
   let mockServer;
   let mockUrl;
   let child;
@@ -115,8 +115,8 @@ describe('ontoloji-mcp stdio server', () => {
 
     assert.equal(res.jsonrpc, '2.0');
     assert.equal(res.result.protocolVersion, '2025-06-18');
-    assert.equal(res.result.serverInfo.name, 'ontoloji-mcp');
-    assert.equal(res.result.serverInfo.version, '1.0.3');
+    assert.equal(res.result.serverInfo.name, 'ontology-mcp');
+    assert.equal(res.result.serverInfo.version, '1.0.4');
 
     // Notification must not emit a response or break subsequent requests
     child.stdin.write(

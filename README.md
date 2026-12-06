@@ -2,20 +2,20 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./assets/hero-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="./assets/hero-light.png">
-    <img alt="ontoloji-mcp — Enterprise AI Ontology & MCP Reference Server" src="./assets/hero-dark.png" width="100%">
+    <img alt="ontology-mcp — Enterprise AI Ontology & MCP Reference Server" src="./assets/hero-dark.png" width="100%">
   </picture>
 </p>
 
 <p align="center">
-  <a href="https://glama.ai/mcp/servers/naditu-org/ontoloji-mcp"><img src="https://glama.ai/mcp/servers/naditu-org/ontoloji-mcp/badges/score.svg" alt="ontoloji-mcp Glama MCP Server"></a>
+  <a href="https://glama.ai/mcp/servers/naditu-org/ontology-mcp"><img src="https://glama.ai/mcp/servers/naditu-org/ontology-mcp/badges/score.svg" alt="ontology-mcp Glama MCP Server"></a>
   <a href="https://glama.ai/mcp/connectors/org.ontoloji/ontology-reference"><img src="https://glama.ai/mcp/connectors/org.ontoloji/ontology-reference/badges/score.svg" alt="Glama Remote MCP Connector"></a>
   <a href="https://registry.modelcontextprotocol.io/v0/servers?search=ontoloji"><img src="https://img.shields.io/badge/MCP_Registry-org.ontoloji%2Fontology--reference-141414" alt="Official MCP Registry"></a>
-  <a href="https://github.com/naditu-org/ontoloji-mcp/actions/workflows/ci.yml"><img src="https://github.com/naditu-org/ontoloji-mcp/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/naditu-org/ontology-mcp/actions/workflows/ci.yml"><img src="https://github.com/naditu-org/ontology-mcp/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/Code-MIT-16a34a" alt="License: MIT"></a>
   <a href="https://ontoloji.org/en"><img src="https://img.shields.io/badge/Corpus-CC_BY_4.0-ea580c" alt="Reference Corpus: CC BY 4.0"></a>
 </p>
 
-Zero-dependency **Model Context Protocol (MCP)** server for **[Ontoloji.org](https://ontoloji.org/en)** — the open, bilingual (English & Turkish) CC BY 4.0 **Enterprise AI Ontology Reference** covering **23 `DefinedTerm` glossary specifications** and **33 ERP, CRM, MES, SQL chasm-trap, and MCP governance architecture guides**.
+Zero-dependency **Model Context Protocol (MCP)** server for **[Ontoloji.org](https://ontoloji.org/en)** — the open, bilingual (English & Turkish) CC BY 4.0 **Enterprise AI Ontology Reference** covering **23 `DefinedTerm` glossary specifications** and **35 ERP, CRM, MES, SQL chasm-trap, and MCP governance architecture guides**.
 
 ---
 
@@ -25,17 +25,17 @@ Zero-dependency **Model Context Protocol (MCP)** server for **[Ontoloji.org](htt
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./assets/architecture-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="./assets/architecture-light.svg">
-    <img alt="ontoloji-mcp dual-transport architecture diagram" src="./assets/architecture-dark.svg" width="100%">
+    <img alt="ontology-mcp dual-transport architecture diagram" src="./assets/architecture-dark.svg" width="100%">
   </picture>
 </p>
 
 1. **Zero-Install Remote Streamable HTTP (`https://ontoloji.org/mcp`)** — Connect any Streamable-HTTP MCP host directly with zero API keys, zero registration, and stateless read-only execution.
-2. **Local `stdio` or Docker MCP Server (`npx -y github:naditu-org/ontoloji-mcp`)** — Embeds static `initialize`, `tools/list`, and `resources/list` schemas for instant offline startup and container inspection while proxying live corpus queries upstream.
+2. **Local `stdio` or Docker MCP Server (`npx -y github:naditu-org/ontology-mcp`)** — Embeds static `initialize`, `tools/list`, and `resources/list` schemas for instant offline startup and container inspection while proxying live corpus queries upstream.
 
 ### Live Query Preview
 
 <p align="center">
-  <img alt="ontoloji-mcp terminal search_ontology_reference preview" src="./assets/demo-terminal.svg" width="100%">
+  <img alt="ontology-mcp terminal search_ontology_reference preview" src="./assets/demo-terminal.svg" width="100%">
 </p>
 
 ---
@@ -71,7 +71,7 @@ For desktop clients that require `stdio` transport (such as Claude Desktop — s
   "mcpServers": {
     "ontoloji": {
       "command": "npx",
-      "args": ["-y", "github:naditu-org/ontoloji-mcp"]
+      "args": ["-y", "github:naditu-org/ontology-mcp"]
     }
   }
 }
@@ -79,14 +79,14 @@ For desktop clients that require `stdio` transport (such as Claude Desktop — s
 
 **Claude Code (`stdio`)**
 ```bash
-claude mcp add ontoloji -- npx -y github:naditu-org/ontoloji-mcp
+claude mcp add ontoloji -- npx -y github:naditu-org/ontology-mcp
 ```
 
 ### Option C — Docker ([`examples/docker-compose.yml`](./examples/docker-compose.yml))
 
 ```bash
-docker build -t ontoloji-mcp .
-docker run -i --rm ontoloji-mcp
+docker build -t ontology-mcp .
+docker run -i --rm ontology-mcp
 ```
 
 ---
@@ -97,10 +97,10 @@ All tools carry strict MCP safety annotations (`readOnlyHint: true`, `destructiv
 
 | Tool | Description | Inputs |
 | :--- | :--- | :--- |
-| `search_ontology_reference` | Full-text search across all English and Turkish glossary definitions (`23×2`) and architecture guides (`33×2`), including ERP failure modes, SQL chasm-trap patterns, and comparison tables. | `query` *(required)*, `locale` (`"en"` \| `"tr"` \| `"all"`), `limit` (`1–25`, default `8`) |
+| `search_ontology_reference` | Full-text search across all English and Turkish glossary definitions (`23×2`) and architecture guides (`35×2`), including ERP failure modes, SQL chasm-trap patterns, and comparison tables. | `query` *(required)*, `locale` (`"en"` \| `"tr"` \| `"all"`), `limit` (`1–25`, default `8`) |
 | `get_glossary_term` | Fetches the complete specification for any of the 23 Enterprise AI Ontology & MCP glossary terms, including formal definitions, SQL/ERP failure modes without an ontology, and executable ontology contract solutions. | `slug` *(required)*, `locale` (`"en"` \| `"tr"`) |
-| `get_architecture_guide` | Returns the complete Markdown text of any of the 33 architecture guides, including executive takeaways, GFM comparison tables, topologies, and technical FAQs. | `slug` *(required)*, `locale` (`"en"` \| `"tr"`) |
-| `list_ontology_catalog` | Lists all 23 glossary slugs and all 33 architecture guide slugs with one-line summaries and canonical URLs. | `locale` (`"en"` \| `"tr"`, default `"en"`) |
+| `get_architecture_guide` | Returns the complete Markdown text of any of the 35 architecture guides, including executive takeaways, GFM comparison tables, topologies, and technical FAQs. | `slug` *(required)*, `locale` (`"en"` \| `"tr"`) |
+| `list_ontology_catalog` | Lists all 23 glossary slugs and all 35 architecture guide slugs with one-line summaries and canonical URLs. | `locale` (`"en"` \| `"tr"`, default `"en"`) |
 
 ---
 
@@ -108,20 +108,20 @@ All tools carry strict MCP safety annotations (`readOnlyHint: true`, `destructiv
 
 | Resource URI | MIME Type | Contents |
 | :--- | :--- | :--- |
-| `ontoloji://llms/en` | `text/markdown` | Structured English index (`/en/llms.txt`) of core pillars, 33 guides, and 23 glossary terms. |
-| `ontoloji://llms/tr` | `text/markdown` | Structured Turkish index (`/llms.txt`) of core pillars, 33 guides, and 23 glossary terms. |
+| `ontoloji://llms/en` | `text/markdown` | Structured English index (`/en/llms.txt`) of core pillars, 35 guides, and 23 glossary terms. |
+| `ontoloji://llms/tr` | `text/markdown` | Structured Turkish index (`/llms.txt`) of core pillars, 35 guides, and 23 glossary terms. |
 | `ontoloji://glossary/en` | `text/markdown` | Complete English corpus of all 23 `DefinedTerm` entries with ERP failure modes. |
 | `ontoloji://glossary/tr` | `text/markdown` | Complete Turkish corpus of all 23 `DefinedTerm` entries (`Kurumsal İş Ontolojisi Sözlüğü`). |
-| `ontoloji://guides/en` | `text/markdown` | Complete English corpus of all 33 Enterprise AI Ontology & MCP architecture guides. |
-| `ontoloji://guides/tr` | `text/markdown` | Complete Turkish corpus of all 33 Enterprise AI Ontology & MCP architecture guides. |
+| `ontoloji://guides/en` | `text/markdown` | Complete English corpus of all 35 Enterprise AI Ontology & MCP architecture guides. |
+| `ontoloji://guides/tr` | `text/markdown` | Complete Turkish corpus of all 35 Enterprise AI Ontology & MCP architecture guides. |
 
 ---
 
 ## Glama MCP Directory & Inspector
 
-`ontoloji-mcp` (`org.ontoloji/ontology-reference`) is listed on Glama so you can browse its tool schemas, check its quality & security score, and test it online before installing:
+`ontology-mcp` (`org.ontoloji/ontology-reference`) is listed on Glama so you can browse its tool schemas, check its quality & security score, and test it online before installing:
 
-- **Glama MCP Server Listing**: [https://glama.ai/mcp/servers/naditu-org/ontoloji-mcp](https://glama.ai/mcp/servers/naditu-org/ontoloji-mcp)
+- **Glama MCP Server Listing**: [https://glama.ai/mcp/servers/naditu-org/ontology-mcp](https://glama.ai/mcp/servers/naditu-org/ontology-mcp)
 - **Glama Remote Connector (`Grade A`)**: [https://glama.ai/mcp/connectors/org.ontoloji/ontology-reference](https://glama.ai/mcp/connectors/org.ontoloji/ontology-reference)
 - **Test Live in Browser**: Open the [Glama MCP Inspector](https://glama.ai/mcp/inspector) and connect to `https://ontoloji.org/mcp` to inspect tool schemas and run live queries interactively.
 
