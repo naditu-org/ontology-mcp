@@ -17,8 +17,8 @@
     "node": ">=20.0.0"
   },
   "bin": {
-    "ontology-mcp": "./bin/ontology-mcp.mjs",
-    "ontoloji-mcp": "./bin/ontology-mcp.mjs"
+    "ontology-mcp": "bin/ontology-mcp.mjs",
+    "ontoloji-mcp": "bin/ontology-mcp.mjs"
   },
   "files": [
     "bin/",
