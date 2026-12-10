@@ -1,6 +1,6 @@
 {
   "name": "ontology-mcp",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "Model Context Protocol (MCP) server for Enterprise AI Ontology — bilingual (EN/TR) CC BY 4.0 23-term DefinedTerm glossary and 35 ERP/CRM/MES/MCP architecture guides from Ontoloji.org.",
   "license": "MIT",
   "author": "naditu-dev <354240491+naditu-dev@users.noreply.github.com>",

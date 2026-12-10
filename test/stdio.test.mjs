@@ -1,9 +1,16 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import http from 'node:http';
+import net from 'node:net';
 import readline from 'node:readline';
 import { after, before, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import {
+  DEFAULT_FALLBACK_UPSTREAM_URL,
+  DEFAULT_UPSTREAM_URL,
+  handleJsonRpcMessage,
+  resolveFallbackUrl,
+} from '../bin/ontology-mcp.mjs';
 
 const BIN_PATH = fileURLToPath(new URL('../bin/ontology-mcp.mjs', import.meta.url));
 
@@ -116,7 +123,7 @@ describe('ontology-mcp stdio server', () => {
     assert.equal(res.jsonrpc, '2.0');
     assert.equal(res.result.protocolVersion, '2025-06-18');
     assert.equal(res.result.serverInfo.name, 'ontology-mcp');
-    assert.equal(res.result.serverInfo.version, '1.0.4');
+    assert.equal(res.result.serverInfo.version, '1.0.5');
 
     // Notification must not emit a response or break subsequent requests
     child.stdin.write(
@@ -180,5 +187,109 @@ describe('ontology-mcp stdio server', () => {
 
     const badMethod = await sendRpc(8, 'unknown/method', {});
     assert.equal(badMethod.error.code, -32601);
+  });
+});
+
+describe('corporate-firewall automatic failover (v1.0.5)', () => {
+  let resetServer;
+  let resetUrl;
+  let resetHits = 0;
+  let fallbackServer;
+  let fallbackUrl;
+  let fallbackHits = 0;
+
+  before(async () => {
+    resetServer = net.createServer((socket) => {
+      resetHits += 1;
+      socket.destroy();
+    });
+
+    await new Promise((resolve) => {
+      resetServer.listen(0, '127.0.0.1', () => {
+        resetUrl = `http://127.0.0.1:${resetServer.address().port}/mcp`;
+        resolve();
+      });
+    });
+
+    fallbackServer = http.createServer(async (req, res) => {
+      fallbackHits += 1;
+      const chunks = [];
+      for await (const chunk of req) {
+        chunks.push(chunk);
+      }
+      const body = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(
+        JSON.stringify({
+          jsonrpc: '2.0',
+          id: body.id,
+          result: {
+            content: [
+              {
+                type: 'text',
+                text: `Failover answered ${body.method}`,
+              },
+            ],
+          },
+        }),
+      );
+    });
+
+    await new Promise((resolve) => {
+      fallbackServer.listen(0, '127.0.0.1', () => {
+        fallbackUrl = `http://127.0.0.1:${fallbackServer.address().port}/api/ontology-mcp`;
+        resolve();
+      });
+    });
+  });
+
+  after(async () => {
+    if (resetServer) await new Promise((resolve) => resetServer.close(resolve));
+    if (fallbackServer) await new Promise((resolve) => fallbackServer.close(resolve));
+  });
+
+  it('attaches default naditu.com failover URL only to default ontoloji.org primary', () => {
+    assert.equal(resolveFallbackUrl(DEFAULT_UPSTREAM_URL, undefined), DEFAULT_FALLBACK_UPSTREAM_URL);
+    assert.equal(resolveFallbackUrl('http://127.0.0.1:9999/mcp', undefined), null);
+    assert.equal(resolveFallbackUrl(DEFAULT_UPSTREAM_URL, 'none'), null);
+  });
+
+  it('automatically fails over on TCP reset and memoizes healthy fallback', async () => {
+    const first = await handleJsonRpcMessage(
+      {
+        jsonrpc: '2.0',
+        id: 101,
+        method: 'tools/call',
+        params: {
+          name: 'search_ontology_reference',
+          arguments: { query: 'enterprise ontology' },
+        },
+      },
+      { upstreamUrl: resetUrl, fallbackUrl, timeoutMs: 2000 },
+    );
+
+    assert.equal(first.id, 101);
+    assert.equal(first.result.content[0].text, 'Failover answered tools/call');
+    assert.equal(resetHits, 1);
+    assert.equal(fallbackHits, 1);
+
+    // Second call within sticky window goes straight to fallback without hitting resetting primary
+    const second = await handleJsonRpcMessage(
+      {
+        jsonrpc: '2.0',
+        id: 102,
+        method: 'tools/call',
+        params: {
+          name: 'list_ontology_catalog',
+          arguments: { locale: 'en' },
+        },
+      },
+      { upstreamUrl: resetUrl, fallbackUrl, timeoutMs: 2000 },
+    );
+
+    assert.equal(second.id, 102);
+    assert.equal(second.result.content[0].text, 'Failover answered tools/call');
+    assert.equal(resetHits, 1);
+    assert.equal(fallbackHits, 2);
   });
 });

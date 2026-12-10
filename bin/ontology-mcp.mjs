@@ -5,8 +5,12 @@ import readline from 'node:readline';
 import { pathToFileURL } from 'node:url';
 
 const SERVER_NAME = 'ontology-mcp';
-const SERVER_VERSION = '1.0.4';
-const DEFAULT_UPSTREAM_URL = 'https://ontoloji.org/mcp';
+const SERVER_VERSION = '1.0.5';
+export const DEFAULT_UPSTREAM_URL = 'https://ontoloji.org/mcp';
+export const DEFAULT_FALLBACK_UPSTREAM_URL = 'https://naditu.com/api/ontology-mcp';
+const FAILOVER_STICKY_TTL_MS = 5 * 60 * 1000;
+const PRIMARY_PROBE_MAX_TIMEOUT_MS = 4000;
+const stickyFallbackUntil = new Map();
 const DEFAULT_PROTOCOL_VERSION = '2025-06-18';
 const SUPPORTED_PROTOCOL_VERSIONS = new Set([
   '2025-06-18',
@@ -207,11 +211,28 @@ function jsonRpcError(id, code, message, data) {
   };
 }
 
-async function forwardToUpstream(upstreamUrl, timeoutMs, reqObj) {
+export function resolveFallbackUrl(upstreamUrl, explicitFallback) {
+  const raw =
+    explicitFallback !== undefined
+      ? explicitFallback
+      : process.env.ONTOLOJI_MCP_FALLBACK_URL !== undefined
+        ? process.env.ONTOLOJI_MCP_FALLBACK_URL
+        : upstreamUrl === DEFAULT_UPSTREAM_URL
+          ? DEFAULT_FALLBACK_UPSTREAM_URL
+          : '';
+
+  const trimmed = typeof raw === 'string' ? raw.trim() : '';
+  if (!trimmed || trimmed === 'none' || trimmed === 'false' || trimmed === upstreamUrl) {
+    return null;
+  }
+  return trimmed;
+}
+
+async function attemptSingleUpstream(url, attemptTimeoutMs, reqObj) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const timer = setTimeout(() => controller.abort(), attemptTimeoutMs);
   try {
-    const response = await fetch(upstreamUrl, {
+    const response = await fetch(url, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -228,47 +249,111 @@ async function forwardToUpstream(upstreamUrl, timeoutMs, reqObj) {
     });
 
     if (!response.ok) {
-      return jsonRpcError(
-        reqObj.id,
-        -32603,
-        `Upstream Ontoloji.org MCP returned HTTP ${response.status}`,
-      );
-    }
-
-    const payload = await response.json();
-    if (payload && typeof payload === 'object' && 'jsonrpc' in payload) {
+      const retryable = response.status >= 500 || response.status === 403 || response.status === 429;
       return {
-        ...payload,
-        id: reqObj.id,
+        ok: false,
+        retryable,
+        reason: `HTTP ${response.status}`,
       };
     }
 
-    return jsonRpcError(
-      reqObj.id,
-      -32603,
-      'Invalid JSON-RPC payload returned from upstream Ontoloji.org MCP',
-    );
-  } catch (error) {
-    const reason = error instanceof Error ? error.message : String(error);
-    if (reqObj.method === 'tools/call') {
-      return jsonRpcResult(reqObj.id, {
-        isError: true,
-        content: [
-          {
-            type: 'text',
-            text: `Failed to reach upstream Ontoloji.org MCP endpoint (${upstreamUrl}): ${reason}`,
-          },
-        ],
-      });
+    let payload;
+    try {
+      payload = await response.json();
+    } catch {
+      return {
+        ok: false,
+        retryable: true,
+        reason: 'Invalid JSON-RPC payload returned from upstream endpoint',
+      };
     }
-    return jsonRpcError(
-      reqObj.id,
-      -32603,
-      `Failed to reach upstream Ontoloji.org MCP endpoint (${upstreamUrl}): ${reason}`,
-    );
+
+    if (payload && typeof payload === 'object' && 'jsonrpc' in payload) {
+      return {
+        ok: true,
+        response: {
+          ...payload,
+          id: reqObj.id,
+        },
+      };
+    }
+
+    return {
+      ok: false,
+      retryable: true,
+      reason: 'Invalid JSON-RPC payload returned from upstream endpoint',
+    };
+  } catch (error) {
+    const causeCode =
+      error && typeof error === 'object' && 'cause' in error && error.cause && typeof error.cause === 'object' && 'code' in error.cause
+        ? ` (${error.cause.code})`
+        : '';
+    const reason = `${error instanceof Error ? error.message : String(error)}${causeCode}`;
+    return {
+      ok: false,
+      retryable: true,
+      reason,
+    };
   } finally {
     clearTimeout(timer);
   }
+}
+
+async function forwardToUpstream(upstreamUrl, fallbackUrl, timeoutMs, reqObj) {
+  if (!fallbackUrl) {
+    const single = await attemptSingleUpstream(upstreamUrl, timeoutMs, reqObj);
+    if (single.ok) {
+      return single.response;
+    }
+    const errMsg = `Failed to reach upstream Ontoloji.org MCP endpoint (${upstreamUrl}): ${single.reason}`;
+    if (reqObj.method === 'tools/call') {
+      return jsonRpcResult(reqObj.id, {
+        isError: true,
+        content: [{ type: 'text', text: errMsg }],
+      });
+    }
+    return jsonRpcError(reqObj.id, -32603, errMsg);
+  }
+
+  const pairKey = `${upstreamUrl}|${fallbackUrl}`;
+  const now = Date.now();
+  const preferFallback = now < (stickyFallbackUntil.get(pairKey) || 0);
+  const candidates = preferFallback
+    ? [
+        { url: fallbackUrl, timeout: timeoutMs, isFallback: true },
+        { url: upstreamUrl, timeout: timeoutMs, isFallback: false },
+      ]
+    : [
+        { url: upstreamUrl, timeout: Math.min(timeoutMs, PRIMARY_PROBE_MAX_TIMEOUT_MS), isFallback: false },
+        { url: fallbackUrl, timeout: timeoutMs, isFallback: true },
+      ];
+
+  const failures = [];
+  for (let i = 0; i < candidates.length; i += 1) {
+    const candidate = candidates[i];
+    const outcome = await attemptSingleUpstream(candidate.url, candidate.timeout, reqObj);
+    if (outcome.ok) {
+      if (candidate.isFallback) {
+        stickyFallbackUntil.set(pairKey, Date.now() + FAILOVER_STICKY_TTL_MS);
+      } else {
+        stickyFallbackUntil.delete(pairKey);
+      }
+      return outcome.response;
+    }
+    failures.push(`${candidate.url} -> ${outcome.reason}`);
+    if (!outcome.retryable) {
+      break;
+    }
+  }
+
+  const combinedMsg = `Failed to reach upstream Ontoloji.org MCP endpoints (${failures.join(', ')})`;
+  if (reqObj.method === 'tools/call') {
+    return jsonRpcResult(reqObj.id, {
+      isError: true,
+      content: [{ type: 'text', text: combinedMsg }],
+    });
+  }
+  return jsonRpcError(reqObj.id, -32603, combinedMsg);
 }
 
 export async function handleJsonRpcMessage(message, options = {}) {
@@ -276,6 +361,7 @@ export async function handleJsonRpcMessage(message, options = {}) {
     options.upstreamUrl ||
     process.env.ONTOLOJI_MCP_URL ||
     DEFAULT_UPSTREAM_URL;
+  const fallbackUrl = resolveFallbackUrl(upstreamUrl, options.fallbackUrl);
   const timeoutMs = Number(
     options.timeoutMs || process.env.ONTOLOJI_MCP_TIMEOUT_MS || 15000,
   );
@@ -286,7 +372,7 @@ export async function handleJsonRpcMessage(message, options = {}) {
     }
     const responses = [];
     for (const item of message) {
-      const res = await handleSingleRequest(item, upstreamUrl, timeoutMs);
+      const res = await handleSingleRequest(item, upstreamUrl, fallbackUrl, timeoutMs);
       if (res !== null) {
         responses.push(res);
       }
@@ -294,10 +380,10 @@ export async function handleJsonRpcMessage(message, options = {}) {
     return responses.length > 0 ? responses : null;
   }
 
-  return handleSingleRequest(message, upstreamUrl, timeoutMs);
+  return handleSingleRequest(message, upstreamUrl, fallbackUrl, timeoutMs);
 }
 
-async function handleSingleRequest(req, upstreamUrl, timeoutMs) {
+async function handleSingleRequest(req, upstreamUrl, fallbackUrl, timeoutMs) {
   if (!req || typeof req !== 'object' || req.jsonrpc !== '2.0' || typeof req.method !== 'string') {
     const id =
       req && typeof req === 'object' && (typeof req.id === 'string' || typeof req.id === 'number')
@@ -355,7 +441,7 @@ async function handleSingleRequest(req, upstreamUrl, timeoutMs) {
       if (!MCP_TOOLS.some((t) => t.name === toolName)) {
         return jsonRpcError(id, -32602, `Unknown tool: ${toolName}`);
       }
-      return forwardToUpstream(upstreamUrl, timeoutMs, { ...req, id });
+      return forwardToUpstream(upstreamUrl, fallbackUrl, timeoutMs, { ...req, id });
     }
 
     case 'resources/read': {
@@ -363,7 +449,7 @@ async function handleSingleRequest(req, upstreamUrl, timeoutMs) {
       if (!MCP_RESOURCES.some((r) => r.uri === uri)) {
         return jsonRpcError(id, -32602, `Unknown resource URI: ${uri}`);
       }
-      return forwardToUpstream(upstreamUrl, timeoutMs, { ...req, id });
+      return forwardToUpstream(upstreamUrl, fallbackUrl, timeoutMs, { ...req, id });
     }
 
     default:
@@ -376,6 +462,7 @@ function parseCliArgs(argv) {
     mode: 'stdio',
     port: Number(process.env.PORT || 3100),
     upstreamUrl: process.env.ONTOLOJI_MCP_URL || DEFAULT_UPSTREAM_URL,
+    fallbackUrl: undefined,
     help: false,
     version: false,
   };
@@ -398,6 +485,11 @@ function parseCliArgs(argv) {
       i += 1;
     } else if (arg.startsWith('--url=')) {
       config.upstreamUrl = arg.slice('--url='.length);
+    } else if (arg === '--fallback-url' && argv[i + 1]) {
+      config.fallbackUrl = argv[i + 1];
+      i += 1;
+    } else if (arg.startsWith('--fallback-url=')) {
+      config.fallbackUrl = arg.slice('--fallback-url='.length);
     }
   }
 
@@ -428,6 +520,7 @@ function startStdioServer(config) {
 
     const response = await handleJsonRpcMessage(parsed, {
       upstreamUrl: config.upstreamUrl,
+      fallbackUrl: config.fallbackUrl,
     });
     if (response !== null) {
       process.stdout.write(`${JSON.stringify(response)}\n`);
@@ -469,6 +562,7 @@ function startHttpServer(config) {
           version: SERVER_VERSION,
           transport: 'streamable-http',
           upstream: config.upstreamUrl,
+          fallbackUpstream: resolveFallbackUrl(config.upstreamUrl, config.fallbackUrl),
           tools: MCP_TOOLS.map((t) => t.name),
           resources: MCP_RESOURCES.map((r) => r.uri),
         }),
@@ -499,6 +593,7 @@ function startHttpServer(config) {
 
     const response = await handleJsonRpcMessage(parsed, {
       upstreamUrl: config.upstreamUrl,
+      fallbackUrl: config.fallbackUrl,
     });
 
     if (response === null) {
@@ -543,9 +638,10 @@ if (isDirectRun) {
         '  ontology-mcp                 Start MCP server over stdio (default)',
         '  ontology-mcp --http          Start Streamable HTTP server on 127.0.0.1:3100/mcp',
         '  ontology-mcp --port 3200     Custom port for --http mode',
-        '  ontology-mcp --url <url>     Override upstream MCP URL (default: https://ontoloji.org/mcp)',
-        '  ontology-mcp --version       Print version',
-        '  ontology-mcp --help          Print help',
+        '  ontology-mcp --url <url>           Override upstream MCP URL (default: https://ontoloji.org/mcp)',
+        '  ontology-mcp --fallback-url <url>  Override corporate-firewall failover URL (default: https://naditu.com/api/ontology-mcp)',
+        '  ontology-mcp --version             Print version',
+        '  ontology-mcp --help                Print help',
         '',
       ].join('\n'),
     );

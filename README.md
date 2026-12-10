@@ -134,8 +134,9 @@ All tools carry strict MCP safety annotations (`readOnlyHint: true`, `destructiv
 | *(default)* | `stdio` | Runs JSON-RPC 2.0 MCP server over `stdin`/`stdout`. |
 | `--http` | `false` | Starts local Streamable-HTTP MCP server on `127.0.0.1:3100/mcp`. |
 | `--port` / `PORT` | `3100` | Port used when `--http` is enabled. |
-| `--url` / `ONTOLOJI_MCP_URL` | `https://ontoloji.org/mcp` | Upstream Ontoloji.org Streamable-HTTP endpoint for live corpus queries. |
-| `ONTOLOJI_MCP_TIMEOUT_MS` | `15000` | Upstream HTTP request timeout in milliseconds. |
+| `--url` / `ONTOLOJI_MCP_URL` | `https://ontoloji.org/mcp` | Primary upstream Ontoloji.org Streamable-HTTP endpoint for live corpus queries. |
+| `--fallback-url` / `ONTOLOJI_MCP_FALLBACK_URL` | `https://naditu.com/api/ontology-mcp` | Automatic corporate-firewall failover endpoint used when strict enterprise NGFWs reset TLS `SNI` on newly registered `.org` domains (set `none` to disable). |
+| `ONTOLOJI_MCP_TIMEOUT_MS` | `15000` | Upstream HTTP request timeout in milliseconds (`<= 4000 ms` initial probe cap before failover). |
 
 ---
 
