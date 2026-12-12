@@ -10,6 +10,7 @@
   <a href="https://glama.ai/mcp/servers/naditu-org/ontology-mcp"><img src="https://glama.ai/mcp/servers/naditu-org/ontology-mcp/badges/score.svg" alt="ontology-mcp Glama MCP Server"></a>
   <a href="https://glama.ai/mcp/connectors/org.ontoloji/ontology-reference"><img src="https://glama.ai/mcp/connectors/org.ontoloji/ontology-reference/badges/score.svg" alt="Glama Remote MCP Connector"></a>
   <a href="https://registry.modelcontextprotocol.io/v0/servers?search=ontoloji"><img src="https://img.shields.io/badge/MCP_Registry-org.ontoloji%2Fontology--reference-141414" alt="Official MCP Registry"></a>
+  <a href="https://www.npmjs.com/package/ontology-mcp"><img src="https://img.shields.io/npm/dw/ontology-mcp" alt="npm weekly downloads"></a>
   <a href="https://github.com/naditu-org/ontology-mcp/actions/workflows/ci.yml"><img src="https://github.com/naditu-org/ontology-mcp/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/Code-MIT-16a34a" alt="License: MIT"></a>
   <a href="https://ontoloji.org/en"><img src="https://img.shields.io/badge/Corpus-CC_BY_4.0-ea580c" alt="Reference Corpus: CC BY 4.0"></a>
