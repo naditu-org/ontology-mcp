@@ -123,7 +123,7 @@ describe('ontology-mcp stdio server', () => {
     assert.equal(res.jsonrpc, '2.0');
     assert.equal(res.result.protocolVersion, '2025-06-18');
     assert.equal(res.result.serverInfo.name, 'ontology-mcp');
-    assert.equal(res.result.serverInfo.version, '1.0.5');
+    assert.equal(res.result.serverInfo.version, '1.0.6');
 
     // Notification must not emit a response or break subsequent requests
     child.stdin.write(
@@ -161,7 +161,22 @@ describe('ontology-mcp stdio server', () => {
     );
   });
 
-  it('forwards valid tools/call and resources/read to upstream MCP endpoint', async () => {
+  it('returns both bilingual URI templates via resources/templates/list', async () => {
+    const res = await sendRpc(41, 'resources/templates/list', {});
+    assert.equal(res.result.resourceTemplates.length, 2);
+    assert.ok(
+      res.result.resourceTemplates.some(
+        (t) => t.uriTemplate === 'ontoloji://glossary/{locale}/{slug}',
+      ),
+    );
+    assert.ok(
+      res.result.resourceTemplates.some(
+        (t) => t.uriTemplate === 'ontoloji://guides/{locale}/{slug}',
+      ),
+    );
+  });
+
+  it('forwards valid tools/call and resources/read (static & templated) to upstream MCP endpoint', async () => {
     const callRes = await sendRpc(5, 'tools/call', {
       name: 'search_ontology_reference',
       arguments: { query: 'chasm trap', locale: 'en' },
@@ -176,6 +191,18 @@ describe('ontology-mcp stdio server', () => {
     });
     assert.equal(readRes.result.contents[0].uri, 'ontoloji://llms/en');
     assert.match(readRes.result.contents[0].text, /Ontoloji\.org Resource/);
+
+    const templatedReadRes = await sendRpc(61, 'resources/read', {
+      uri: 'ontoloji://glossary/en/harness-unhobbling',
+    });
+    assert.equal(
+      templatedReadRes.result.contents[0].uri,
+      'ontoloji://glossary/en/harness-unhobbling',
+    );
+    assert.match(
+      templatedReadRes.result.contents[0].text,
+      /Ontoloji\.org Resource/,
+    );
   });
 
   it('returns -32602 for unknown tool and -32601 for unknown method', async () => {

@@ -16,7 +16,7 @@
   <a href="https://ontoloji.org/en"><img src="https://img.shields.io/badge/Corpus-CC_BY_4.0-ea580c" alt="Reference Corpus: CC BY 4.0"></a>
 </p>
 
-Zero-dependency **Model Context Protocol (MCP)** server for **[Ontoloji.org](https://ontoloji.org/en)** — the open, bilingual (English & Turkish) CC BY 4.0 **Enterprise AI Ontology Reference** covering **23 `DefinedTerm` glossary specifications** and **35 ERP, CRM, MES, SQL chasm-trap, and MCP governance architecture guides**.
+Zero-dependency **Model Context Protocol (MCP)** server for **[Ontoloji.org](https://ontoloji.org/en)** — the open, bilingual (English & Turkish) CC BY 4.0 **Enterprise AI Ontology Reference** covering **28 `DefinedTerm` glossary specifications** (56 TR/EN pages, including `harness-unhobbling`, `agent-verification-layer`, `runtime-agent-monitor`, `async-mcp-tools-and-tasks`, and `openai-mcpfs`) and **37 ERP, CRM, MES, SQL chasm-trap, harness unhobbling, async MCP task lifecycle, and MCP governance architecture guides** (74 TR/EN pages).
 
 ---
 
@@ -31,7 +31,7 @@ Zero-dependency **Model Context Protocol (MCP)** server for **[Ontoloji.org](htt
 </p>
 
 1. **Zero-Install Remote Streamable HTTP (`https://ontoloji.org/mcp`)** — Connect any Streamable-HTTP MCP host directly with zero API keys, zero registration, and stateless read-only execution.
-2. **Local `stdio` or Docker MCP Server (`npx -y github:naditu-org/ontology-mcp`)** — Embeds static `initialize`, `tools/list`, and `resources/list` schemas for instant offline startup and container inspection while proxying live corpus queries upstream.
+2. **Local `stdio` or Docker MCP Server (`npx -y github:naditu-org/ontology-mcp`)** — Embeds static `initialize`, `tools/list`, `resources/list`, and `resources/templates/list` schemas for instant offline startup and container inspection while proxying live corpus queries and templated resource reads upstream.
 
 ### Live Query Preview
 
@@ -98,10 +98,10 @@ All tools carry strict MCP safety annotations (`readOnlyHint: true`, `destructiv
 
 | Tool | Description | Inputs |
 | :--- | :--- | :--- |
-| `search_ontology_reference` | Full-text search across all English and Turkish glossary definitions (`23×2`) and architecture guides (`35×2`), including ERP failure modes, SQL chasm-trap patterns, and comparison tables. | `query` *(required)*, `locale` (`"en"` \| `"tr"` \| `"all"`), `limit` (`1–25`, default `8`) |
-| `get_glossary_term` | Fetches the complete specification for any of the 23 Enterprise AI Ontology & MCP glossary terms, including formal definitions, SQL/ERP failure modes without an ontology, and executable ontology contract solutions. | `slug` *(required)*, `locale` (`"en"` \| `"tr"`) |
-| `get_architecture_guide` | Returns the complete Markdown text of any of the 35 architecture guides, including executive takeaways, GFM comparison tables, topologies, and technical FAQs. | `slug` *(required)*, `locale` (`"en"` \| `"tr"`) |
-| `list_ontology_catalog` | Lists all 23 glossary slugs and all 35 architecture guide slugs with one-line summaries and canonical URLs. | `locale` (`"en"` \| `"tr"`, default `"en"`) |
+| `search_ontology_reference` | Full-text search across all English and Turkish glossary definitions (`28×2`) and architecture guides (`37×2`), indexing titles, descriptions, AEO search aliases, ERP failure modes, SQL chasm-trap patterns, comparison tables, and technical FAQs. | `query` *(required)*, `locale` (`"en"` \| `"tr"` \| `"all"`), `limit` (`1–25`, default `8`) |
+| `get_glossary_term` | Fetches the complete specification for any of the 28 Enterprise AI Ontology & MCP glossary terms (including `harness-unhobbling`, `agent-verification-layer`, `runtime-agent-monitor`, `async-mcp-tools-and-tasks`, and `openai-mcpfs`), with formal definitions, AEO key facts & aliases, SQL/ERP failure modes, executable ontology contracts, and FAQs. | `slug` *(required)*, `locale` (`"en"` \| `"tr"`) |
+| `get_architecture_guide` | Returns the complete Markdown text of any of the 37 architecture guides (including Harness Unhobbling + Dual-Hook Runtime Monitors and Async MCP Tasks + ERP Approval Lifecycles), with executive takeaways, GFM comparison tables, topologies, and technical FAQs. | `slug` *(required)*, `locale` (`"en"` \| `"tr"`) |
+| `list_ontology_catalog` | Lists all 28 glossary slugs and all 37 architecture guide slugs with one-line summaries and canonical URLs. | `locale` (`"en"` \| `"tr"`, default `"en"`) |
 
 ---
 
@@ -109,12 +109,19 @@ All tools carry strict MCP safety annotations (`readOnlyHint: true`, `destructiv
 
 | Resource URI | MIME Type | Contents |
 | :--- | :--- | :--- |
-| `ontoloji://llms/en` | `text/markdown` | Structured English index (`/en/llms.txt`) of core pillars, 35 guides, and 23 glossary terms. |
-| `ontoloji://llms/tr` | `text/markdown` | Structured Turkish index (`/llms.txt`) of core pillars, 35 guides, and 23 glossary terms. |
-| `ontoloji://glossary/en` | `text/markdown` | Complete English corpus of all 23 `DefinedTerm` entries with ERP failure modes. |
-| `ontoloji://glossary/tr` | `text/markdown` | Complete Turkish corpus of all 23 `DefinedTerm` entries (`Kurumsal İş Ontolojisi Sözlüğü`). |
-| `ontoloji://guides/en` | `text/markdown` | Complete English corpus of all 35 Enterprise AI Ontology & MCP architecture guides. |
-| `ontoloji://guides/tr` | `text/markdown` | Complete Turkish corpus of all 35 Enterprise AI Ontology & MCP architecture guides. |
+| `ontoloji://llms/en` | `text/markdown` | Structured English index (`/en/llms.txt`) of core pillars, 37 guides, and 28 glossary terms. |
+| `ontoloji://llms/tr` | `text/markdown` | Structured Turkish index (`/llms.txt`) of core pillars, 37 guides, and 28 glossary terms. |
+| `ontoloji://glossary/en` | `text/markdown` | Complete English corpus of all 28 `DefinedTerm` entries with ERP failure modes. |
+| `ontoloji://glossary/tr` | `text/markdown` | Complete Turkish corpus of all 28 `DefinedTerm` entries (`Kurumsal İş Ontolojisi Sözlüğü`). |
+| `ontoloji://guides/en` | `text/markdown` | Complete English corpus of all 37 Enterprise AI Ontology & MCP architecture guides. |
+| `ontoloji://guides/tr` | `text/markdown` | Complete Turkish corpus of all 37 Enterprise AI Ontology & MCP architecture guides. |
+
+### Resource Templates (`resources/templates/list`)
+
+| URI Template | MIME Type | Contents |
+| :--- | :--- | :--- |
+| `ontoloji://glossary/{locale}/{slug}` | `text/markdown` | Direct Markdown specification for any single glossary term (`locale`: `"en"` \| `"tr"`, e.g. `ontoloji://glossary/en/harness-unhobbling`). |
+| `ontoloji://guides/{locale}/{slug}` | `text/markdown` | Direct Markdown text for any single architecture guide (`locale`: `"en"` \| `"tr"`, e.g. `ontoloji://guides/en/mcp-gateway-vs-enterprise-ai-ontology-architecture`). |
 
 ---
 
