@@ -148,6 +148,22 @@ All tools carry strict MCP safety annotations (`readOnlyHint: true`, `destructiv
 
 ---
 
+## Protocol, ERP & Architecture Guides
+
+High-signal reference specifications served directly through this MCP server (via `get_architecture_guide`, `get_glossary_term`, and `ontoloji://` resource URIs) alongside companion tooling:
+
+| Guide / Reference | Language & Source | What It Covers |
+| :--- | :--- | :--- |
+| [What Is an Enterprise Operational Ontology?](https://ontoloji.org/en/what-is-ontology) | EN · Ontoloji.org | Vendor-neutral architectural primer on `ObjectTypes`, `LinkTypes`, `ActionTypes`, and how operational ontologies differ from raw SQL or BI layers |
+| [Agent Harness vs. Ontology Architecture](https://ontoloji.org/en/guides/agent-harness-vs-ontology-architecture) | EN · Ontoloji.org | Separation of concerns between the agent execution loop and deterministic MCP write-gates, ETag concurrency, and approval policies |
+| [Logo Objects REST, Nebim V3 Integrator & UBL-TR AI Write Safety](https://ontoloji.org/en/guides/logo-objects-rest-nebim-v3-integrator-ubl-tr-ai-write-safety) | EN · Ontoloji.org | Safe write architecture for Turkish ERP APIs, `UBL-TR` e-Invoice constraints, idempotent staging, and human-in-the-loop commit gates |
+| [Logo Objects REST, Nebim V3 Integrator ve UBL-TR Yazma Güvenliği](https://ontoloji.org/rehber/logo-objects-rest-nebim-v3-integrator-ve-ubl-tr-yazma-guvenligi) | TR · Ontoloji.org | Logo Objects REST, Nebim V3 Integrator ve e-Fatura (`UBL-TR`) yazma akışları için kontrollü onay katmanı ve eşzamanlılık mimarisi |
+| [MCP Client Capabilities Matrix (Glossary Spec)](https://ontoloji.org/en/glossary/mcp-client-capabilities-matrix) | EN · Ontoloji.org | Formal `DefinedTerm` reference for MCP transport support, capability negotiation, and tool safety annotations across clients |
+| [Enterprise MCP Client Support Matrix (Streamable HTTP, CIMD, Tasks & Skills)](https://naditu.com/blog/enterprise-mcp-client-support-matrix-streamable-http-cimd-tasks-skills) | EN · Naditu Blog | Production benchmark matrix comparing major MCP clients across Streamable HTTP, CIMD authentication, async tasks, and skills |
+| [`auto-ontology` CLI & Library (`naditu-org/auto-ontology`)](https://github.com/naditu-org/auto-ontology) | MIT · GitHub | Zero-dependency CLI that infers starter Operational Ontologies, MCP tool manifests, Mermaid ER graphs, and CI readiness audits from SQL, Prisma, and OpenAPI |
+
+---
+
 ## Architecture Context & Maintainer
 
 - **Open Reference Corpus (CC BY 4.0)**: [Ontoloji.org](https://ontoloji.org/en) — vendor-neutral definitions and reference patterns for enterprise business ontologies, deterministic semantic joins across ERP/CRM/MES schemas (`SAP S/4HANA`, `Logo Tiger`, `Netsis`, `Mikro`, `Oracle NetSuite`, `Dynamics 365`), and MCP governance.
