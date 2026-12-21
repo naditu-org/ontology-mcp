@@ -5,7 +5,7 @@ import readline from 'node:readline';
 import { pathToFileURL } from 'node:url';
 
 const SERVER_NAME = 'ontology-mcp';
-const SERVER_VERSION = '1.0.6';
+const SERVER_VERSION = '1.0.7';
 export const DEFAULT_UPSTREAM_URL = 'https://ontoloji.org/mcp';
 export const DEFAULT_FALLBACK_UPSTREAM_URL = 'https://naditu.com/api/ontology-mcp';
 const FAILOVER_STICKY_TTL_MS = 5 * 60 * 1000;
@@ -19,14 +19,14 @@ const SUPPORTED_PROTOCOL_VERSIONS = new Set([
 ]);
 
 const SERVER_INSTRUCTIONS =
-  'Bilingual (EN/TR) CC BY 4.0 Enterprise AI Ontology Reference, 28-term DefinedTerm glossary, and 37 ERP/CRM/MES/MCP architecture guides from https://ontoloji.org.';
+  'Bilingual (EN/TR) CC BY 4.0 Enterprise AI Ontology Reference, 35-term DefinedTerm glossary, and 37 ERP/CRM/MES/MCP architecture guides from https://ontoloji.org.';
 
 export const MCP_TOOLS = [
   {
     name: 'search_ontology_reference',
     title: 'Search Enterprise AI Ontology Reference',
     description:
-      'Searches all English and Turkish glossary terms (28x2) and architecture guides (37x2) on Ontoloji.org across titles, descriptions, AEO search aliases, categories, definitions, failure modes, tables, technical FAQs, and sections. Returns ranked Markdown results with canonical URLs and CC BY 4.0 citations.',
+      'Searches all English and Turkish glossary terms (35x2) and architecture guides (37x2) on Ontoloji.org across titles, descriptions, AEO search aliases, categories, definitions, failure modes, tables, technical FAQs, and sections. Returns ranked Markdown results with canonical URLs and CC BY 4.0 citations.',
     annotations: {
       readOnlyHint: true,
       destructiveHint: false,
@@ -64,7 +64,7 @@ export const MCP_TOOLS = [
     name: 'get_glossary_term',
     title: 'Get Ontology Glossary Term',
     description:
-      'Returns the full glossary entry for any of the 28 Enterprise AI Ontology & MCP concepts (formal definition, AEO key facts & aliases, technical explanation, SQL/ERP failure example without an ontology, executable ontology contract solution, FAQs, related slugs, and canonical URL).',
+      'Returns the full glossary entry for any of the 35 Enterprise AI Ontology & MCP concepts (formal definition, AEO key facts & aliases, technical explanation, SQL/ERP failure example without an ontology, executable ontology contract solution, FAQs, related slugs, and canonical URL).',
     annotations: {
       readOnlyHint: true,
       destructiveHint: false,
@@ -77,7 +77,7 @@ export const MCP_TOOLS = [
         slug: {
           type: 'string',
           description:
-            'Glossary term slug (e.g., "enterprise-business-ontology", "harness-unhobbling", "agent-verification-layer", "runtime-agent-monitor", "async-mcp-tools-and-tasks", "openai-mcpfs", "kurumsal-is-ontolojisi").',
+            'Glossary term slug (e.g., "enterprise-business-ontology", "databricks-unity-ontology", "claude-opus-5-6-and-sonnet-5-6", "anthropic-rattle-and-antt", "harness-unhobbling", "agent-verification-layer", "openai-mcpfs", "kurumsal-is-ontolojisi").',
         },
         locale: {
           type: 'string',
@@ -124,7 +124,7 @@ export const MCP_TOOLS = [
     name: 'list_ontology_catalog',
     title: 'List Full Ontology Glossary & Guide Catalog',
     description:
-      'Lists all 28 glossary slugs and all 37 architecture guide slugs with one-line summaries and canonical URLs so an AI agent can browse the entire Ontoloji.org reference.',
+      'Lists all 35 glossary slugs and all 37 architecture guide slugs with one-line summaries and canonical URLs so an AI agent can browse the entire Ontoloji.org reference.',
     annotations: {
       readOnlyHint: true,
       destructiveHint: false,
@@ -151,28 +151,28 @@ export const MCP_RESOURCES = [
     uri: 'ontoloji://llms/en',
     name: 'Ontoloji.org English LLM Index (/en/llms.txt)',
     description:
-      'Structured English index of core pillar pages, 37 engineering guides, and 28 glossary terms.',
+      'Structured English index of core pillar pages, 37 engineering guides, and 35 glossary terms.',
     mimeType: 'text/markdown',
   },
   {
     uri: 'ontoloji://llms/tr',
     name: 'Ontoloji.org Turkish LLM Index (/llms.txt)',
     description:
-      'Türkçe temel başvuru sayfaları, 37 mimari rehber ve 28 kurumsal ontoloji terimi dizini.',
+      'Türkçe temel başvuru sayfaları, 37 mimari rehber ve 35 kurumsal ontoloji terimi dizini.',
     mimeType: 'text/markdown',
   },
   {
     uri: 'ontoloji://glossary/en',
-    name: 'Enterprise AI Ontology & MCP Glossary (28 Terms, EN)',
+    name: 'Enterprise AI Ontology & MCP Glossary (35 Terms, EN)',
     description:
-      'Complete Markdown corpus of all 28 English DefinedTerm entries with ERP failure modes and schema contracts.',
+      'Complete Markdown corpus of all 35 English DefinedTerm entries with ERP failure modes and schema contracts.',
     mimeType: 'text/markdown',
   },
   {
     uri: 'ontoloji://glossary/tr',
-    name: 'Kurumsal İş Ontolojisi Sözlüğü (28 Terim, TR)',
+    name: 'Kurumsal İş Ontolojisi Sözlüğü (35 Terim, TR)',
     description:
-      'Tüm 28 Türkçe kurumsal ontoloji ve MCP sözlük maddesinin tam Markdown metni.',
+      'Tüm 35 Türkçe kurumsal ontoloji ve MCP sözlük maddesinin tam Markdown metni.',
     mimeType: 'text/markdown',
   },
   {
